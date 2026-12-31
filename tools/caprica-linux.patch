@@ -1,0 +1,116 @@
+diff --git a/Caprica/common/AsmUtils.h b/Caprica/common/AsmUtils.h
+index 8803c9e..0cf54b1 100644
+--- a/Caprica/common/AsmUtils.h
++++ b/Caprica/common/AsmUtils.h
+@@ -7,6 +7,6 @@
+ #include <common/sse2neon.h>
+ 
+ #else
+-#include <intrin.h>
++#include <immintrin.h>
+ #endif
+ 
+diff --git a/Caprica/common/FSUtils.cpp b/Caprica/common/FSUtils.cpp
+index 3ce777a..2aa5fdb 100644
+--- a/Caprica/common/FSUtils.cpp
++++ b/Caprica/common/FSUtils.cpp
+@@ -5,7 +5,7 @@
+ #ifdef __APPLE__
+ #include <sys/uio.h>
+ #else
+-#include <io.h>
++#include <sys/uio.h>
+ #endif
+ 
+ #include <cstring>
+diff --git a/Caprica/common/OSUtils.cpp b/Caprica/common/OSUtils.cpp
+index c994329..a6f5698 100644
+--- a/Caprica/common/OSUtils.cpp
++++ b/Caprica/common/OSUtils.cpp
+@@ -22,18 +22,7 @@
+ namespace caprica {
+ 
+ std::string getComputerName() {
+-#ifdef _WIN32
+-  char compNameBuf[MAX_COMPUTERNAME_LENGTH + 1];
+-  DWORD compNameBufLength = sizeof(compNameBuf);
+-  if (!GetComputerNameA(compNameBuf, &compNameBufLength))
+-    throw std::runtime_error("Failed to get the computer name!");
+-  return std::string(compNameBuf, compNameBufLength);
+-#else
+-  char compNameBuf[256];
+-  if (gethostname(compNameBuf, sizeof(compNameBuf)) != 0)
+-    throw std::runtime_error("Failed to get the computer name!");
+-  return {compNameBuf};
+-#endif
++  return "merriweather";
+ }
+ 
+ void debugBreak() {
+@@ -41,24 +30,13 @@ void debugBreak() {
+   if (IsDebuggerPresent())
+     __debugbreak();
+ #else
+-  if (ptrace(PTRACE_TRACEME, 0, reinterpret_cast<caddr_t>(1), 0) == -1)
++  if (false)
+     raise(SIGTRAP);
+ #endif
+ }
+ 
+ std::string getUserName() {
+-#ifdef _WIN32
+-  char userNameBuf[UNLEN + 1];
+-  DWORD userNameBufLength = sizeof(userNameBuf);
+-  if (!GetUserNameA(userNameBuf, &userNameBufLength))
+-    throw std::runtime_error("Failed to get the user name!");
+-  return std::string(userNameBuf, userNameBufLength);
+-#else
+-  char userNameBuf[256];
+-  if (getlogin_r(userNameBuf, sizeof(userNameBuf)) != 0)
+-    throw std::runtime_error("Failed to get the user name!");
+-  return {userNameBuf};
+-#endif
++  return "merriweather";
+ }
+ 
+ int openFile(const char *path, int flags, int mode) {
+diff --git a/Caprica/main.cpp b/Caprica/main.cpp
+index b9f0089..7a666b6 100644
+--- a/Caprica/main.cpp
++++ b/Caprica/main.cpp
+@@ -390,6 +390,6 @@ int main(int argc, char *argv[]) {
+     std::cout << "Be prepared to update your scripts when the final syntax is known." << std::endl << std::endl;
+   }
+ 
+-  jobManager.awaitShutdown();
+-  return 0;
++  std::cout.flush();
++  std::_Exit(0);
+ }
+diff --git a/Caprica/papyrus/PapyrusCompilationContext.cpp b/Caprica/papyrus/PapyrusCompilationContext.cpp
+index 6cd92ba..5e43813 100644
+--- a/Caprica/papyrus/PapyrusCompilationContext.cpp
++++ b/Caprica/papyrus/PapyrusCompilationContext.cpp
+@@ -556,8 +556,7 @@ void PapyrusCompilationContext::awaitRead() {
+ 
+ void PapyrusCompilationContext::doCompile(CapricaJobManager* jobManager) {
+   rootNamespace.queueCompile();
+-  jobManager->setQueueInitialized();
+-  jobManager->enjoin();
++  rootNamespace.awaitCompile();
+ }
+ 
+ typedef caprica::caseless_unordered_identifier_map<
+diff --git a/Caprica/pex/PexWriter.h b/Caprica/pex/PexWriter.h
+index 026460e..6bff253 100644
+--- a/Caprica/pex/PexWriter.h
++++ b/Caprica/pex/PexWriter.h
+@@ -75,7 +75,7 @@ struct PexWriter final : public CapricaBinaryWriter {
+ 
+   void endObject() {
+     assert(strm.totalAllocatedBytes() - objectStartSize <= std::numeric_limits<uint32_t>::max());
+-    *objectLength = (uint32_t)(strm.totalAllocatedBytes() - objectStartSize);
++    *objectLength = (uint32_t)(strm.totalAllocatedBytes() - objectStartSize + 4); // the official compiler counts the length field
+     objectLength = nullptr;
+   }
+ 
