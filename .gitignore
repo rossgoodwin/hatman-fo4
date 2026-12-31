@@ -7,3 +7,7 @@ art/*.npz
 __pycache__/
 target/
 Cargo.lock
+trailer/*.mp4
+trailer/*.wav
+trailer/*.png
+trailer/list.txt
