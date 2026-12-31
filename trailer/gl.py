@@ -1,5 +1,5 @@
 """Offscreen renderer for the mod's own files: ward NIFs, the plugin's light placements, the Hat Man in his five postures. Software OpenGL."""
-import os,sys,pickle,math;R0='/home/claude'
+import os,sys,pickle,math;R0=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np,moderngl
 from PIL import Image,ImageDraw,ImageFont
 import subprocess,hashlib
