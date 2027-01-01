@@ -1,5 +1,8 @@
 # Test route (fifteen minutes)
 
+> [!CAUTION]
+> This mod may scare you to death. In rare cases, a sudden scare can trigger a heart attack or a dangerous heart rhythm. This mod has sudden loud sounds, flashing images and camera shake. Do not play it if you have a heart condition or photosensitive epilepsy. Stop if you feel unwell, and get medical help if you have chest pain, faint or have a seizure. Read the [full warning](../README.md) first. Bring salt.
+
 Make a save first. Any character who has left Vault 111 will do. Open the console with `~`.
 
 1. **Load in, outdoors.** After about ten seconds: "Someone has left cough syrup in your pocket." Check Aid (6 Hush-a-Bye) and Misc (the holotape). Do the bottle and holotape look right in the Pip-Boy?
